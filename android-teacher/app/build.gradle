@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release signing is optional in the open-source tree. Provide your own
+// signing.properties (see signing.properties.example) or build an unsigned
+// release APK; the maintainer's release key is never committed.
+def signingPropertiesFile = rootProject.file("signing.properties")
+def hasReleaseSigning = signingPropertiesFile.exists()
+
+android {
+    namespace 'com.classroomobserver.teacher'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.classroomobserver.teacher"
+        minSdk 26
+        targetSdk 35
+        versionCode 5
+        versionName "0.3.0-teacher"
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                def signingProps = new Properties()
+                signingPropertiesFile.withInputStream { signingProps.load(it) }
+                storeFile rootProject.file(signingProps["storeFile"])
+                storePassword signingProps["storePassword"]
+                keyAlias signingProps["keyAlias"]
+                keyPassword signingProps["keyPassword"]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.zxing:core:3.5.3'
+}
