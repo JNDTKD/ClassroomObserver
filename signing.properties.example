@@ -1,0 +1,15 @@
+# Copy this file to signing.properties and replace both passwords, or keep
+# the editable signing files outside the repository and never commit them.
+#
+# Generate your own key (example; keep the private key private):
+#   keytool -genkeypair -v -keystore keystore/classroom-teacher-release.jks ^
+#     -alias classroom_teacher -keyalg RSA -keysize 3072 -validity 10000 ^
+#     -storepass CHANGE_ME -keypass CHANGE_ME
+#
+# The maintainer's release key is intentionally NOT included in this source
+# tree or in the open-source archive. The published 0.3.0 APK was signed with
+# that private key; use your own key for your own builds.
+storeFile=keystore/classroom-teacher-release.jks
+storePassword=CHANGE_ME
+keyAlias=classroom_teacher
+keyPassword=CHANGE_ME
