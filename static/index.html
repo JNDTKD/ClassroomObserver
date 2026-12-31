@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>课堂观察助手 · 教师后台</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="26" height="26" fill="none">
+          <rect x="7" y="11" width="34" height="23" rx="6" stroke="currentColor" stroke-width="3"/>
+          <circle cx="24" cy="22" r="5.5" stroke="currentColor" stroke-width="3"/>
+          <path d="M17 40h14M24 34v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">课堂观察助手 <span class="version" id="versionTag" title="连续点击 3 次">Web 0.1.5 Alpha.1a</span></div>
+        <div class="brand-sub">教师后台 · 本地运行 · 座位级 · 不认脸 · 教师确认</div>
+      </div>
+    </div>
+    <div class="top-status">
+      <span class="chip" id="chipRun"><i class="dot"></i><span>未开始</span></span>
+      <span class="chip" id="chipSource"><i class="dot"></i><span>示例视频</span></span>
+      <span class="chip" id="chipAudio"><i class="dot"></i><span>音频待检测</span></span>
+      <span class="chip" id="chipSeewo"><i class="dot"></i><span>希沃未运行</span></span>
+    </div>
+    <div class="top-actions">
+      <span class="user-pill" id="userChip">—</span>
+      <button class="btn primary" id="btnOpenPairing" title="生成一次性二维码，用 Android 教师端扫码配对" hidden>手机配对</button>
+      <button class="btn ghost" id="btnOpenCal" title="标定学生座位">标定座位</button>
+      <button class="btn ghost" id="btnOpenSettings">设置</button>
+      <button class="btn ghost" id="btnOpenHelp">使用说明</button>
+      <button class="btn ghost" id="btnAbout">关于</button>
+      <button class="btn ghost" id="btnLogout" title="退出当前登录，返回登录页">退出登录</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="col-main">
+      <section class="lan-card" id="lanCard">
+        <div class="lan-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.8 2.6 4.2 5.6 4.2 9S14.8 18.4 12 21c-2.8-2.6-4.2-5.6-4.2-9S9.2 5.6 12 3z" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <div class="lan-info">
+          <div class="lan-head">
+            <h2>局域网访问</h2>
+            <span class="lan-badge" id="lanBadge">检测中</span>
+          </div>
+          <div class="lan-text">连上学校网络后访问 本机IP＋端口 即可访问</div>
+          <div class="lan-grid">
+            <div class="lan-item"><span>本机IP（自动）</span><b id="lanIp">—</b></div>
+            <div class="lan-item"><span>端口（自动）</span><b id="lanPort">—</b></div>
+            <div class="lan-item"><span>访问方式</span><b>登录（管理员/邀请码）</b></div>
+          </div>
+          <div class="lan-url-row">
+            <code id="lanUrl">—</code>
+            <button class="btn small primary" id="copyLan">复制后台链接</button>
+          </div>
+          <div class="lan-note" id="lanNote">正在获取本机 IP 与真实端口…</div>
+        </div>
+        <div class="lan-actions">
+          <button class="btn small" id="btnFirewall">放行端口（管理员）</button>
+        </div>
+      </section>
+
+      <section class="card video-card">
+        <div class="card-head">
+          <div>
+            <h2>实时画面</h2>
+            <p id="videoSub">示例视频（演示） · 尚未开始观察</p>
+          </div>
+          <div class="head-right">
+            <span class="pill" id="liveBadge">未开始</span>
+          </div>
+        </div>
+        <div class="video-stage" id="videoStage">
+          <img id="previewImg" class="video-img" alt="抓拍画面" hidden>
+          <img id="liveImg" class="video-img" alt="实时画面" hidden>
+          <div class="video-empty" id="videoEmpty">
+            <div class="empty-icon">
+              <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+                <rect x="8" y="14" width="48" height="33" rx="8" stroke="currentColor" stroke-width="3"/>
+                <circle cx="32" cy="30" r="8" stroke="currentColor" stroke-width="3"/>
+                <path d="M22 54h20M32 47v7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="empty-title" id="emptyTitle">准备开始课堂观察</div>
+            <div class="empty-text" id="emptyText">先抓拍并标定座位，再点击“开始观察”。<br>已内置示例视频，可直接体验。</div>
+            <button class="btn primary small" id="btnEmptyAction">抓拍当前画面</button>
+          </div>
+          <div class="video-badges">
+            <span class="vbadge" id="sourceBadge">示例视频（演示）</span>
+            <span class="vbadge" id="audioBadge">音频待检测</span>
+          </div>
+          <div class="video-loading" id="videoLoading" hidden><span class="spinner"></span><span id="videoLoadingText">正在连接视频源…</span></div>
+        </div>
+        <div class="video-controls">
+          <button class="btn primary" id="btnStart">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor"><path d="M5 3.5v13l11-6.5-11-6.5z"/></svg>
+            开始观察
+          </button>
+          <button class="btn danger" id="btnStop" title="停止本次观察：结束采集与事件，保留本场记录；暂停提醒不会停止观察">
+            <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><rect x="4" y="4" width="12" height="12" rx="2"/></svg>
+            停止观察
+          </button>
+          <button class="btn" id="btnSnapshot">抓拍画面</button>
+          <button class="btn" id="btnCalibrate">标定座位</button>
+          <button class="btn" id="btnPause" title="只暂停新的提醒；观察/视频/事件采集继续，点“停止观察”才会结束">暂停提醒</button>
+          <div class="control-spacer"></div>
+          <span class="quick-note" id="quickNote">本机处理，不联网</span>
+        </div>
+        <div class="error-box" id="errorBox" hidden></div>
+        <div class="run-info" id="runInfo">尚未开始。示例视频已就绪，也可以接入教室 RTSP 摄像头。</div>
+      </section>
+
+      <section class="card cal-summary">
+        <div class="card-head compact">
+          <div>
+            <h2>座位标定</h2>
+            <p id="seatSummaryText">还没有标定座位</p>
+          </div>
+          <div class="inline-row" style="gap:6px;flex-wrap:wrap">
+            <button class="btn ghost small" id="btnAutoCal" title="用 YuNet + 分块 YOLOX 快速生成座位框（含后排/侧脸学生，需检查）">快速标定</button>
+            <button class="btn ghost small" id="btnSeatRecognize" title="识别人脸、人物与椅子，候选座位包含疑似空座">座位识别</button>
+            <button class="btn ghost small" id="btnRecal">重新标定</button>
+          </div>
+        </div>
+        <div class="seat-chips" id="seatChips"></div>
+        <div class="cal-hint" id="calHint">座位框用于判断“哪一排哪一座”在说话；系统不识别身份、不保存人脸库。</div>
+      </section>
+
+      <div class="privacy-strip">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" stroke="currentColor" stroke-width="2"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><b>隐私与边界：</b>仅用于教师课堂观察与复核，不识别身份、不自动处分、不连续录像、不保存原始音频；确认后的快照自动人脸打码，默认 7 天清理。真实课堂使用前请取得学校授权并告知学生/家长。</span>
+      </div>
+    </section>
+
+    <aside class="col-side">
+      <section class="card alerts-card">
+        <div class="card-head">
+          <div>
+            <h2>本场提醒 <span class="count-badge" id="pendingBadge">0</span></h2>
+            <p id="alertSub">疑似提醒会出现在这里，由老师确认或标记误报</p>
+          </div>
+          <button class="btn ghost small" id="btnExport" title="导出当前会话的 CSV">导出 CSV</button>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><span class="stat-label">观察时长</span><span class="stat-value" id="statDuration">00:00</span></div>
+          <div class="stat"><span class="stat-label">待确认</span><span class="stat-value amber" id="statPending">0</span></div>
+          <div class="stat"><span class="stat-label">已确认</span><span class="stat-value green" id="statConfirmed">0</span></div>
+          <div class="stat"><span class="stat-label">误报</span><span class="stat-value gray" id="statFalse">0</span></div>
+        </div>
+        <div class="tabs" id="eventTabs">
+          <button class="tab active" data-filter="pending">待确认 <span id="tabPending">0</span></button>
+          <button class="tab" data-filter="reviewed">已处理 <span id="tabReviewed">0</span></button>
+          <button class="tab" data-filter="all">全部 <span id="tabAll">0</span></button>
+        </div>
+        <div class="event-list" id="eventList"></div>
+        <div class="alert-paused" id="alertPaused" hidden>
+          <b>提醒已暂停。</b>检测仍可继续，但新提醒不会生成；点击主界面的“恢复提醒”继续。
+        </div>
+      </section>
+
+      <section class="card seewo-card">
+        <div class="seewo-head">
+          <div class="seewo-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="3" y="4" width="18" height="13" rx="3" stroke="currentColor" stroke-width="2"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div>
+            <h2>与希沃白板协作</h2>
+            <p id="seewoStatusText">悬浮窗未启动或未检测到希沃白板</p>
+          </div>
+        </div>
+        <div class="seewo-body">
+          <p>独立悬浮窗显示待确认数量；点击悬浮窗或按热键即可打开教师后台；不修改、不注入希沃白板。</p>
+          <div class="hotkey-row">
+            <span>全局呼出</span>
+            <kbd id="hotkeyText">Ctrl + Alt + Shift + O</kbd>
+          </div>
+          <p class="muted small">提示：希沃全屏/投屏时悬浮窗可能被遮挡，可把悬浮窗拖到屏幕边缘，或用快捷键。希沃巡视/AI 观察可能占用摄像头，建议使用外接摄像头。</p>
+        </div>
+      </section>
+
+      <section class="card tips-card">
+        <h2>使用顺序</h2>
+        <ol class="steps">
+          <li><b>设置视频源</b><span>示例视频 / 上传视频 / 教室 RTSP 摄像头</span></li>
+          <li><b>抓拍并标定座位</b><span>拖拽学生区域，设置行列，生成座位框</span></li>
+          <li><b>开始观察</b><span>课堂上只做轻提醒；不投屏、不点名公开</span></li>
+          <li><b>确认或误报</b><span>只有确认后才保留打码快照，并计入报告</span></li>
+        </ol>
+        <button class="link-btn" id="btnOpenHelp2">查看完整说明与已知限制 →</button>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>课堂观察助手 <span id="footVersion">Web 0.1.5 Alpha.1a</span> · 教师后台</span>
+    <span>数据目录：<code id="dataDir">data/</code></span>
+    <span>不替代教师判断，不作为处分依据。</span>
+    <span class="beta-warning">此程序仍处于测试版，出现问题请及时反馈</span>
+  </footer>
+</div>
+
+<!-- 标定座位 -->
+<div class="modal-backdrop" id="calModal" hidden>
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="calTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="calTitle">标定学生座位</h3>
+        <p>在画面上拖拽框选全部学生所在区域，设置行列后生成座位框。座位框要大致覆盖学生头部与桌面。</p>
+      </div>
+      <button class="icon-btn" data-close="calModal" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body cal-body">
+      <div class="cal-toolbar">
+        <button class="btn primary small" id="calAuto" title="用 YuNet + 分块 YOLOX 快速生成座位框（含后排/侧脸学生，需检查后保存）">快速标定</button>
+        <button class="btn small" id="calSeatRecognize" title="识别人脸、人物与椅子（含疑似空座）；需检查后保存">座位识别（含空座）</button>
+        <button class="btn small" id="calRefresh">抓拍当前画面</button>
+        <button class="btn small" id="calUseSample">载入示例座位</button>
+        <button class="btn small" id="calClear">清空</button>
+        <span class="cal-status" id="calStatus">正在准备画面…</span>
+      </div>
+      <div class="cal-canvas-wrap" id="calCanvasWrap">
+        <canvas id="calCanvas"></canvas>
+        <div class="canvas-empty" id="calCanvasEmpty">
+          <div>还没有抓拍画面</div>
+          <span>点击“抓拍当前画面”获取一帧；RTSP 摄像头首次连接可能需要几秒。</span>
+        </div>
+      </div>
+      <div class="cal-form">
+        <label>学生区域 <input id="calAreaText" type="text" readonly value="尚未框选"></label>
+        <label>行数 <input id="calRows" type="number" min="1" max="12" value="4"></label>
+        <label>列数 <input id="calCols" type="number" min="1" max="12" value="6"></label>
+        <label>第1排位置
+          <select id="calRow1">
+            <option value="bottom">画面下方（靠近讲台，默认）</option>
+            <option value="top">画面上方</option>
+          </select>
+        </label>
+        <button class="btn small" id="calGenerate">生成网格</button>
+      </div>
+      <div class="cal-footnote">提示：可先点“快速标定”或“座位识别（含空座）”生成候选座位，检查后再保存。快速标定综合 YuNet 人脸、分块 YOLOX 人物计数与椅子候选：相邻/后排/侧脸学生更容易被包含，前排大人脸不会被误删；分块人物检测需要媒体包中的 YOLOX 模型（单文件版已内置）。结果仍可能多出老师站位、杂物或空椅，<b>务必右键移除误检</b>；若座位不规则，可调整行列/区域后重新生成。仍不识别身份。</div>
+    </div>
+    <div class="modal-foot">
+      <span class="muted small" id="calFootStatus"></span>
+      <div class="foot-actions">
+        <button class="btn ghost" data-close="calModal">取消</button>
+        <button class="btn primary" id="calSave">保存座位</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 设置 -->
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="settingsTitle">设置</h3>
+        <p>视频源切换会清空旧座位，需要重新标定。观察进行中不能修改设置；可先停止观察。</p>
+      </div>
+      <button class="icon-btn" data-close="settingsModal" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-section">
+        <h4>视频源</h4>
+        <div class="source-grid">
+          <div class="source-card" id="srcSampleCard" data-source="sample">
+            <div class="source-title">示例视频（四人教室） <span class="tag">演示</span></div>
+            <p>内置 33 秒四人教室视频（Intel sample-videos，CC BY 4.0），适合验证人脸/座位/事件流程。</p>
+            <button class="btn small" id="useSample">使用四人示例</button>
+          </div>
+          <div class="source-card" data-source="sample_real">
+            <div class="source-title">真实教室示例（低清晰度） <span class="tag">新</span></div>
+            <p>640×360、轻微模糊的多学生真实课堂片段；用于测试座位识别、含空座候选和低清晰度/模糊人脸检测。来源 Mixkit，仅个人/教育非商业演示，详见第三方声明。</p>
+            <button class="btn small" id="useRealSample">载入真实教室示例</button>
+          </div>
+          <div class="source-card" data-source="demo">
+            <div class="source-title">双人对话模拟 <span class="tag">演示</span></div>
+            <p>非课堂录像，仅用于验证“疑似交头接耳”提醒、确认与悬浮窗；约 10 秒后触发一次。</p>
+            <button class="btn small" id="useTalkDemo">载入模拟对话</button>
+          </div>
+          <div class="source-card" data-source="file">
+            <div class="source-title">上传视频</div>
+            <p>MP4 / MOV / AVI / MKV / WEBM，最大 600MB；用于模拟测试。</p>
+            <input type="file" id="videoFile" accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm,.mp4,.mov,.avi,.mkv,.webm">
+            <button class="btn small" id="uploadVideo">上传并设为视频源</button>
+          </div>
+          <div class="source-card" data-source="rtsp">
+            <div class="source-title">教室 RTSP 摄像头</div>
+            <p>支持海康/大华等 RTSP 地址；账号密码只保存在本机配置中。</p>
+            <input type="text" id="rtspUrl" placeholder="rtsp://user:pass@192.168.1.64:554/Streaming/Channels/101" autocomplete="off">
+            <button class="btn small" id="useRtsp">连接并抓拍</button>
+          </div>
+          <div class="source-card" data-source="webcam">
+            <div class="source-title">本机 / USB 摄像头</div>
+            <p>用于没有 RTSP 摄像头时测试；索引通常为 0。</p>
+            <div class="inline-row">
+              <input type="number" id="webcamIndex" min="0" max="9" value="0" style="width:80px">
+              <button class="btn small" id="useWebcam">使用本机摄像头</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <h4>检测与提醒</h4>
+        <div class="form-grid">
+          <label>提醒灵敏度
+            <select id="setSensitivity">
+              <option value="low">低（更保守，少误报）</option>
+              <option value="medium">中（默认）</option>
+              <option value="high">高（更敏感，多提醒）</option>
+            </select>
+          </label>
+          <label class="check-line"><input type="checkbox" id="setAudio"> 尝试读取摄像头音频（无音频时自动仅视觉）</label>
+          <label class="check-line"><input type="checkbox" id="setSaveSnapshot"> 老师确认后保存人脸打码快照</label>
+        </div>
+        <p class="muted small">灵敏度影响持续时间、转头幅度和嘴部动作阈值。建议先用“中”；真实课堂观察后再调。</p>
+      </div>
+
+      <div class="setting-section">
+        <h4>希沃协作与悬浮窗</h4>
+        <div class="form-grid">
+          <label class="check-line"><input type="checkbox" id="setOnlySeewo"> 仅在希沃白板运行时显示悬浮窗</label>
+          <label class="check-line"><input type="checkbox" id="setSound"> 新提醒时播放提示音（仅在悬浮窗中）</label>
+        </div>
+        <p class="muted small">悬浮窗只读取本地状态，不修改希沃白板；可作为旁路提醒，不保证在所有全屏/投屏场景下都显示。</p>
+      </div>
+
+      <div class="setting-section" id="accountSection">
+        <h4>登录与邀请码</h4>
+        <p class="muted small">当前管理员：<b id="adminName">—</b>。勾选“自动登录”后，同一 IP 2 周内免登录；未勾选时关闭浏览器需重新登录。忘记密码可在本机数据目录删除 <code>auth.db</code> 后重新设置（会清空邀请码与登录会话）。</p>
+        <p class="muted small">邀请码供其他老师登录：受邀老师可查看画面/提醒、确认/误报、暂停/开始/停止观察，<b>不能</b>改设置、标定座位或管理邀请码。默认 7 天有效、可多次使用，可随时撤销。</p>
+        <div class="inline-row" style="flex-wrap:wrap; margin-top:6px">
+          <input type="text" id="inviteLabel" maxlength="40" placeholder="备注，如 李老师" style="height:34px;border:1px solid var(--line-strong);border-radius:8px;padding:0 8px;min-width:150px;flex:1">
+          <input type="number" id="inviteDays" value="7" min="1" max="30" title="有效天数（1–30）" style="height:34px;width:68px;border:1px solid var(--line-strong);border-radius:8px;padding:0 8px">
+          <button class="btn small primary" id="btnCreateInvite">生成邀请码</button>
+        </div>
+        <div id="inviteList" class="invite-list"></div>
+        <p class="muted small" id="inviteHint" style="margin-top:6px">受邀老师打开 <code>http://本机IP:端口/</code>，选择“邀请码登录”。</p>
+      </div>
+
+      <div class="setting-section danger-section">
+        <h4>本机数据与退出</h4>
+        <p class="muted small">删除本机所有事件、确认快照与观察会话记录；不会删除已上传的视频和配置。当前保留策略：<span id="retentionText">7</span> 天。</p>
+        <div class="inline-row" style="flex-wrap:wrap">
+          <button class="btn small danger-outline" id="btnClearData">清除本机事件与快照</button>
+          <button class="btn small danger-outline" id="btnQuitApp">退出课堂观察助手</button>
+        </div>
+        <p class="muted small" style="margin-top:7px">“退出课堂观察助手”会停止本机服务与希沃悬浮窗；浏览器页面随后会提示连接中断，可关闭。</p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span class="muted small" id="settingsStatus"></span>
+      <div class="foot-actions">
+        <button class="btn ghost" data-close="settingsModal">取消</button>
+        <button class="btn primary" id="saveSettings">保存其他设置</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 手机配对 -->
+<div class="modal-backdrop" id="pairingModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pairingTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="pairingTitle">手机扫码配对</h3>
+        <p>用 Android 教师端扫码，一次性换教师 token；不需要在手机上输入管理员密码。</p>
+      </div>
+      <button class="icon-btn" data-close="pairingModal" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-section" id="pairingSection">
+        <h4>一次性教师配对码</h4>
+        <p class="muted small">生成一次性二维码，5 分钟内有效，只能使用一次。手机与电脑需在同一校园局域网；扫码后自动获得“教师”角色。重新生成会使旧二维码立即失效。</p>
+        <div class="inline-row" style="flex-wrap:wrap; margin-top:6px; align-items:center">
+          <button class="btn small primary" id="btnCreatePairing" type="button">生成配对二维码</button>
+          <span class="muted small">5 分钟有效 · 仅可使用一次</span>
+        </div>
+        <div id="pairingBox" hidden style="margin-top:12px">
+          <div id="pairingQr" style="width:220px; max-width:48vw; background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px"></div>
+          <div style="min-width:210px; flex:1">
+            <div style="font-size:20px; font-weight:800; letter-spacing:1px; margin-bottom:6px"><code id="pairingCode">—</code></div>
+            <div class="muted small">主机：<code id="pairingHost">—</code> · 端口：<code id="pairingPort">—</code></div>
+            <div class="muted small" style="margin-top:4px">有效期至：<b id="pairingExpiry">—</b></div>
+            <div class="muted small" style="margin-top:8px">打开 Android 教师端 → 登录页点“扫码配对” → 对准此二维码；扫码失败时点“输入配对码”，输入上方 8 位配对码。</div>
+          </div>
+        </div>
+        <p class="muted small" id="pairingHint" style="margin-top:7px">尚未生成配对码。扫码配对成功后可查看画面、确认事件、启停观察；不能修改宿主机设置。</p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span class="muted small">Android 教师端 0.3.0 及以上支持扫码/手动配对码</span>
+      <div class="foot-actions">
+        <button class="btn ghost" data-close="pairingModal">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 使用说明 -->
+<div class="modal-backdrop" id="helpModal" hidden>
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="helpTitle">使用说明与已知限制</h3>
+        <p>先读这几条，能避免大部分“为什么没提醒/为什么误报”的困惑。</p>
+      </div>
+      <button class="icon-btn" data-close="helpModal" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body help-body">
+      <h4>它做什么</h4>
+      <p>在本地电脑上读取摄像头画面（可选音频），按座位观察“疑似持续讲话 / 交头接耳”，把候选提醒交给老师确认。它<strong>不识别学生身份</strong>、不建人脸库、不自动处分，也不做“传纸条”自动认定。</p>
+
+      <h4>怎么用</h4>
+      <ol>
+        <li><b>先看效果：</b>点“设置”→“双人对话模拟（演示）”→“载入模拟对话”，再点“开始观察”；约 5–10 秒会出现一次“疑似交头接耳”提醒。该片段不是课堂录像，只用于验证提醒→确认→快照→CSV/悬浮窗流程。</li>
+        <li><b>设置视频源：</b>点“设置”选择示例视频、上传测试视频，或填入教室 RTSP 地址。RTSP 地址请向学校网管/设备管理员确认。</li>
+        <li><b>标定座位：</b>点“标定座位”，先抓拍一帧，在画面上拖拽框选学生区域，设置行列与“第1排位置”，生成后保存。座位框要覆盖学生的头部与桌面。</li>
+        <li><b>开始观察：</b>点击“开始观察”。建议摄像头位于教室前方、正对学生、高度约 2–2.5 米，1080p 优先。</li>
+        <li><b>停止观察 vs 暂停提醒：</b>“暂停提醒”只停止弹出新提醒，视频与事件采集仍继续；“<b>停止观察</b>”才会结束本场观察并保留记录。主界面的“停止观察”按钮始终可见：未开始时置灰，观察中可点击；也可以从悬浮窗右键菜单或手机后台操作。</li>
+        <li><b>确认提醒：</b>右侧出现“疑似”卡片时，点击“确认关注”或“误报”。只有确认后才保存打码快照；误报/忽略不保留画面。</li>
+        <li><b>导出：</b>点“导出 CSV”保存本场记录；需要带走时请遵守学校的数据管理规定。</li>
+      </ol>
+
+      <h4>学生模式窗口 / 教师后台</h4>
+      <ul>
+        <li><b>主程序</b>现在只打开原生“学生模式”窗口：实时摄像头画面 + 观察/音频/模型/时长等监控状态，不显示名单、事件或设置。</li>
+        <li><b>教师后台</b>就是本网页：保留全部提醒、确认/误报、标定、设置、CSV 与退出功能。打开方式：点击悬浮窗，或按热键 <code>Ctrl+Alt+Shift+O</code>，或右键悬浮窗复制局域网链接到手机/另一台电脑。</li>
+        <li><b>手机扫码配对：</b>管理员点击右上角“手机配对”，生成一次性 5 分钟有效的二维码；Android 教师端 0.3.0 登录页扫码或手输 8 位配对码即可获得教师权限，不需要管理员密码。</li>
+        <li>手机竖屏已适配：单列布局、按钮换行、弹窗全宽。**管理员**登录后（含手机/远程）可修改设置/标定/邀请码；**受邀教师**只能查看画面/提醒、确认/误报、暂停/开始/停止观察，看不到设置与标定。</li>
+        <li>后续 Android 客户端可复用同一套接口；见 <code>docs/ANDROID_API.md</code>（v1 API、登录/邀请码、token Header、/api/student、/api/live.jpg、MJPEG）。</li>
+      </ul>
+
+      <h4>局域网访问（手机/另一台电脑）</h4>
+      <ul>
+        <li>主界面顶部“局域网访问”卡片会显示：<b>连上学校网络后访问 本机IP＋端口 即可访问</b>；其中“本机IP”由本机 <code>ipconfig</code> 的真实输出自动解析，“端口”是程序实际监听的端口（8765 被占用时会自动顺延）；**都不需要手动填写**，换网/换端口后卡片会自动刷新。</li>
+        <li>请让手机/另一台电脑连接**同一学校网络（同一网段）**，直接打开 <code>http://本机IP:端口/</code> 即可到登录页；不再需要在链接里带访问码。</li>
+        <li>首次访问（本机或局域网）会要求设置<b>管理员名称 + 密码</b>；之后管理员用名称/密码登录，其他老师用管理员在“设置 → 登录与邀请码”生成的<b>邀请码</b>登录。请由管理员在可信设备上尽快完成首次设置。</li>
+        <li><b>自动登录</b>：勾选后同一 IP + 同一浏览器 2 周内免登录；未勾选时关闭浏览器需重新登录；换 IP/清 Cookie/换浏览器需重新登录。公共电脑请勿勾选。</li>
+        <li>如果其他设备打不开：先点卡片上的“放行端口（管理员）”，在 UAC 弹窗中允许；安装版安装时会尝试自动添加防火墙规则。校园网若开启“AP 隔离/客户端隔离”，设备之间可能无法互访，需要网管放行。</li>
+        <li><b>权限：</b>管理员可查看/确认/暂停/开始/停止，以及设置/标定/邀请码/退出；受邀教师只能查看/确认/暂停/开始/停止，RTSP 密码打码。<b>HTTP 未加密</b>，请只在可信校园内网使用；管理员密码/邀请码只发给同事。</li>
+        <li>本机学生模式窗口/悬浮窗走本机内部通道；局域网其他设备必须登录。忘记管理员密码可删除数据目录的 <code>auth.db</code> 重新设置。</li>
+      </ul>
+
+      <h4>颜色与提示</h4>
+      <ul>
+        <li><span class="legend amber"></span> 橙色座位框：引擎正在怀疑该座位/相邻两座在交谈。</li>
+        <li><span class="legend blue"></span> 蓝色座位框：检测到该座位有学生。</li>
+        <li><span class="legend gray"></span> 灰色座位框：当前画面未检测到该座位有学生。</li>
+        <li>顶部“仅视觉”表示没有读到摄像头音频；此时只能靠嘴部/头姿判断，可靠度明显低于有音频模式。</li>
+      </ul>
+
+      <h4>已知限制（重要）</h4>
+      <ul>
+        <li><b>单麦克风没有方向。</b>即使摄像头有音频，也无法仅凭声音定位到具体座位；系统用“两人转头相对 + 嘴部运动/语音活动”来减少误报，仍可能把老师讲话、学生回答、小组讨论误判为提醒。</li>
+        <li><b>后排较小。</b>普通 1080p 摄像头在 5–10 米处，脸/嘴/手的像素很少；本版效果主要面向可看清脸的前排/中排。后排建议只看区域趋势，不要期待精确点名。</li>
+        <li><b>没有“传纸条”检测。</b>第一版按你的选择只做“持续讲话/交头接耳”；相邻递物/传纸条需要单独的时序数据和现场校准，不应作为本版卖点。</li>
+        <li><b>朝向与遮挡。</b>学生低头、侧脸、被前排遮挡、背对摄像头时，嘴部和头部信号会丢失；系统宁可漏报，不强行猜。</li>
+        <li><b>不是纪律取证系统。</b>提醒只是“值得看一眼”的线索；请老师人工核实，结合课堂情境判断，不能作为处分依据，也不要公开点名或投屏。</li>
+        <li><b>希沃协作是旁路。</b>悬浮窗与希沃白板相互独立；全屏/投屏/板中板模式下可能被遮挡。本版不包含希沃原生插件，也不修改希沃配置。</li>
+      </ul>
+
+      <h4>登录、权限与邀请码</h4>
+      <ul>
+        <li>首次访问教师后台（直接打开 <code>http://本机IP:端口/</code>）会要求设置<b>管理员名称 + 密码</b>；之后用名称/密码登录。</li>
+        <li><b>自动登录</b>：同一 IP + 同一浏览器 2 周内免登录；不勾选时关闭浏览器需重新登录。公共电脑请勿勾选。</li>
+        <li><b>邀请码</b>：管理员在“设置 → 登录与邀请码”生成；受邀老师只能查看/确认/暂停/开始/停止观察，不能改设置/标定/邀请码；可撤销、默认 7 天有效。</li>
+        <li>本机学生模式窗口/悬浮窗走内部本机通道；局域网设备必须登录。密码以 PBKDF2 哈希保存在本机 <code>auth.db</code>，不保存明文；邀请码/会话也在本机。</li>
+        <li>忘记管理员密码：退出程序后删除数据目录里的 <code>auth.db</code>，重新启动即可重新设置（会清空邀请码与登录会话；事件/快照保留）。</li>
+      </ul>
+
+      <h4>隐私与数据</h4>
+      <ul>
+        <li>画面/音频只在本机处理；<b>不保存原始音频，不连续录像</b>。</li>
+        <li>事件元数据（座位、时间、原因、置信度）写入本机 SQLite；确认后的快照自动人脸打码后保存；默认 7 天清理，可在“设置 → 本机数据”手动清除。</li>
+        <li>摄像头 RTSP 地址/账号仅保存在本机 <code>data/config.json</code>；请不要把该文件发给不信任的人。</li>
+        <li>真实课堂涉及未成年人个人信息/面部信息/音频；使用前请取得学校授权、告知学生与家长（按当地要求取得同意），并完成必要的合规评估。没有授权时，请只用示例视频/成年人模拟测试。</li>
+      </ul>
+
+      <h4>常见问题</h4>
+      <ul>
+        <li><b>为什么没有提醒？</b>先看视频里是否能看到学生正脸/侧脸；如果顶部显示“仅视觉”，请确认摄像头是否有音频。再检查座位框是否对准，灵敏度可先调“中/高”。</li>
+        <li><b>为什么误报？</b>如果学生在小组讨论/齐读/回答，请点“暂停提醒”；课堂模式变化时，提醒本来就应暂停。也可在设置里把灵敏度调低。</li>
+        <li><b>RTSP 连不上？</b>确认电脑和摄像头在同一网络、地址/端口/账号正确、摄像头未被希沃巡视/录播占用。可以在 VLC 里先用同一地址测试播放。</li>
+        <li><b>需要更准确/传纸条/后排？</b>那需要专用摄像头、阵列麦/多机位和采集标注数据；当前原型不承诺这些能力。把测试情况反馈给我，再决定下一版。</li>
+      </ul>
+
+      <h4>给测试者的反馈清单</h4>
+      <p>测试后请告诉我：测试机系统/CPU/内存；摄像头型号与 RTSP 地址格式；是否读到音频；摄像头安装位置/高度/距离；座位数与行列；出现过的误报场景；事件卡片截图（请遮挡学生正脸）。日志在 <code>data/logs/observer.log</code>。</p>
+    </div>
+    <div class="modal-foot">
+      <span class="muted small">课堂观察助手 Web 0.1.5 Alpha.1a · 教师后台 · 不替代教师判断</span>
+      <div class="foot-actions">
+        <button class="btn primary" data-close="helpModal">我知道了</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="aboutModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="aboutTitle">关于</h3>
+        <p>课堂观察助手 · 本地课堂观察与提醒</p>
+      </div>
+      <button class="icon-btn" data-close="aboutModal" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="about-box">
+        <div class="about-row"><span>Web 版本</span><b id="aboutWebVersion" title="连续点击 3 次" style="cursor:pointer;user-select:none">Web 0.1.5 Alpha.1a</b></div>
+        <div class="about-row egg" id="aboutEggRow" hidden><span>彩蛋版本号</span><code id="aboutEggVersion">0.14 Alpha.1a-Beta6-rc1-25th Dec 2026</code></div>
+        <div class="about-row"><span>程序/安装包版本</span><b id="aboutAppVersion">0.1.9-rc1</b></div>
+      </div>
+      <p class="muted small" style="margin-top:12px">本工具在本机运行、座位级判断、不认脸、教师确认；不保存原始音视频，确认后的快照自动人脸打码。提醒只是线索，不替代教师判断，不作为处分依据。</p>
+      <p class="muted small">教师后台（Web）用于提醒/确认/标定/设置/邀请码；学生模式为原生桌面窗口，仅显示实时画面与监控状态。</p>
+    </div>
+    <div class="modal-foot">
+      <span class="muted small">课堂观察助手 · 本地运行</span>
+      <div class="foot-actions">
+        <button class="btn primary" data-close="aboutModal">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="easterPromptModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="easterPromptTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="easterPromptTitle">彩蛋</h3>
+        <p>彩蛋版本号出现了。</p>
+      </div>
+      <button class="icon-btn" data-close="easterPromptModal" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0 0 8px;font-size:14px"><b>选择想打开的彩蛋</b></p>
+      <p class="muted small" style="margin:0">《星核幸存者 · NEON CORE》——本地运行的俯视角 Roguelite 生存小游戏（约 2–3 分钟一局）。它作为独立文档在下方 iframe 中加载，不读取课堂画面、座位或账号数据；只在本机浏览器运行。</p>
+      <p class="muted small" style="margin:8px 0 0">另外两个彩蛋来自《节日小站》：<b>刘德华解冻进度</b>、<b>互动圣诞树</b>。两个主题是各自独立的纯静态页面，在本机同源 iframe 中打开；单文件完整版已内置，双文件版需安装媒体包。音频不会自动播放，需要你在页面内点击开启。</p>
+      <p class="small" id="festivalEggsNote" style="margin:8px 0 0;color:#b45309">正在检查新彩蛋是否已安装媒体包…</p>
+    </div>
+    <div class="modal-foot">
+      <span class="muted small">仅作为彩蛋，与课堂观察功能无关</span>
+      <div class="foot-actions">
+        <button class="btn ghost" type="button" data-close="easterPromptModal">先不玩</button>
+        <button class="btn" type="button" id="btnPlayEaster">NEON CORE 小游戏</button>
+        <button class="btn" type="button" id="btnPlayThaw" disabled>刘德华解冻进度</button>
+        <button class="btn" type="button" id="btnPlayTree" disabled>互动圣诞树</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="game-backdrop" id="neonGameModal" hidden>
+  <div class="neon-game-wrap">
+    <div class="neon-game-bar">
+      <div class="neon-game-title"><span>彩蛋</span><b id="easterGameTitle">星核幸存者 · NEON CORE</b></div>
+      <button class="btn ghost small" type="button" id="btnCloseGame">关闭彩蛋</button>
+    </div>
+    <iframe id="neonGameFrame" title="星核幸存者 · NEON CORE" allow="autoplay; fullscreen" allowfullscreen></iframe>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="firstLoginModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="firstLoginTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="firstLoginTitle">首次登录提醒</h3>
+        <p>这是本机第一次登录教师后台。请花 10 秒确认以下安全设置。</p>
+      </div>
+    </div>
+    <div class="modal-body help-body">
+      <ul>
+        <li><b>管理员账号：</b>你已设置管理员名称和密码；请妥善保管，不要写在公共区域或发给学生。忘记密码可在本机数据目录删除 <code>auth.db</code> 重置（会清空邀请码/登录会话）。</li>
+        <li><b>自动登录：</b>勾选后，同一 IP + 同一浏览器 2 周内免登录；换网络/IP、清 Cookie 或换浏览器需重新登录。教室/办公室公共电脑请勿勾选。</li>
+        <li><b>邀请码：</b>在“设置 → 登录与邀请码”生成；受邀老师只能查看/确认/暂停/开始/停止观察，不能改设置/标定/邀请码。只发给同事，不要发家长/学生。</li>
+        <li><b>访问地址：</b>直接打开 <code>http://本机IP:端口/</code> 即可进入登录页；不再需要在链接里带访问码。首次访问需设置管理员名称+密码。</li>
+        <li><b>本机回环信任：</b>学生模式窗口与悬浮窗走本机内部通道；局域网其他设备必须登录。请只在可信校园网络使用。</li>
+      </ul>
+    </div>
+    <div class="modal-foot">
+      <span class="muted small">之后可在“使用说明”中再看安全说明</span>
+      <div class="foot-actions">
+        <button class="btn primary" id="btnAckNotice">我知道了</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,698 @@
+{
+  "schema": "neon-core.ai-manifest/1",
+  "specVersion": "1.0.0",
+  "updated": "2026-12-26",
+  "name": "星核幸存者 · NEON CORE",
+  "kind": "static-browser-game",
+  "summary": "零依赖的静态 HTML5 Canvas Roguelite 生存游戏，自动开火/走位/三选一强化/三阶段 Boss；用 iframe 或 WebView 作为独立文档嵌入。",
+  "language": "zh-CN",
+  "players": 1,
+  "entry": "index.html",
+  "runtimeFiles": [
+    "index.html",
+    "style.css",
+    "game.js"
+  ],
+  "optionalFiles": [
+    "AGENTS.md",
+    "ai-manifest.json",
+    "README.md",
+    "启动游戏.bat",
+    "play.bat",
+    "screenshots/"
+  ],
+  "dependencies": [],
+  "build": {
+    "required": false,
+    "commands": [],
+    "note": "没有 package.json/node_modules；不要运行 npm install；直接使用源码。"
+  },
+  "runtime": {
+    "documentModel": "game.js is a classic IIFE script that boots immediately from the end of index.html",
+    "boot": "immediate",
+    "networkRequired": false,
+    "telemetry": false,
+    "cookies": false,
+    "serviceWorker": false,
+    "externalRequests": [],
+    "assets": "Canvas rendering and Web Audio synthesis only; no runtime images/fonts/audio files; favicon is a data URI; screenshots are documentation only.",
+    "audioRequiresUserGesture": true,
+    "frameworks": [],
+    "supportsPortrait": true,
+    "supportsLandscape": true,
+    "supportedInput": [
+      "keyboard",
+      "mouse",
+      "touch"
+    ]
+  },
+  "embedding": {
+    "recommended": "iframe or WebView with its own document",
+    "mustRunInOwnDocument": true,
+    "mustNotInlineIntoHostDom": true,
+    "mustNotImportAsModule": true,
+    "requiresExplicitSize": true,
+    "preferredSizing": "fill the viewport/container; iframe needs an explicit height",
+    "minValidatedPortrait": {
+      "width": 360,
+      "height": 640
+    },
+    "testedViewports": [
+      {
+        "width": 360,
+        "height": 640,
+        "context": "mobile portrait"
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "context": "mobile portrait"
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "context": "tablet portrait"
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "context": "mobile landscape"
+      },
+      {
+        "width": 800,
+        "height": 600,
+        "context": "desktop"
+      },
+      {
+        "width": 1024,
+        "height": 768,
+        "context": "desktop"
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "context": "desktop"
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "context": "desktop"
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "context": "desktop"
+      }
+    ],
+    "iframeExample": "<iframe id=\"neon-core\" src=\"/games/neon-core/index.html\" title=\"星核幸存者 · NEON CORE\" allow=\"autoplay; fullscreen\" style=\"display:block;width:100%;height:100dvh;border:0;background:#040713\"></iframe>",
+    "debugIframeExample": "<iframe id=\"neon-core\" src=\"/games/neon-core/index.html?debug\" title=\"星核幸存者 · NEON CORE\" style=\"display:block;width:100%;height:100dvh;border:0\"></iframe>",
+    "sandbox": {
+      "minimum": "allow-scripts",
+      "addForPersistenceAndSameOriginAccess": "allow-same-origin",
+      "withoutSameOrigin": "Game remains playable but localStorage access fails gracefully (no saved best/sound preference)."
+    },
+    "sameOriginRequiredForParentAccess": true,
+    "keyboardNeedsFocus": true,
+    "crossOriginParentCanReadState": false,
+    "crossOriginEventsAvailable": false,
+    "postMessageAvailable": false,
+    "allowedIframePermissions": [
+      "autoplay (hint only; user gesture still required)",
+      "fullscreen (only if host provides its own fullscreen control)"
+    ],
+    "mobileSizingNote": "推荐 100dvh/占满容器；不要只发 index.html，需同时打包 game.js 与 style.css。"
+  },
+  "hosting": {
+    "recommended": "任何静态文件服务器、对象存储、桌面/移动 WebView 本地资源",
+    "staticOnly": true,
+    "relativeAssets": true,
+    "subpathSafe": true,
+    "fileUriWorksTested": "Microsoft Edge 159 (localStorage persistence tested)",
+    "fileUriCaveat": "浏览器/WebView 对 file:// 的存储和本地资源读取行为不同；移动端/WebView 优先使用 HTTP(S) 或平台资源加载器。",
+    "blobOrDataUriUnsupported": true,
+    "mimeRecommendations": {
+      ".html": "text/html",
+      ".css": "text/css",
+      ".js": "text/javascript"
+    },
+    "cspNotes": [
+      "父页面 frame-src 需放行游戏来源或 'self'。",
+      "游戏没有内联 <script>；game.js 为本地经典脚本。",
+      "游戏运行时生成带 style 属性的卡牌/芯片并设置行内样式；严格 style-src 可能需要 'unsafe-inline' 或改写为 CSS 类。",
+      "favicon 是 data: URI；严格 img-src 需允许 data:。",
+      "不要设置阻止嵌入的 X-Frame-Options；用 CSP frame-ancestors 放行宿主。"
+    ]
+  },
+  "stateMachine": {
+    "states": [
+      "menu",
+      "playing",
+      "levelup",
+      "paused",
+      "over"
+    ],
+    "debugStateAccessor": "window.NeonCore.getState().state（仅 ?debug）",
+    "transitions": [
+      {
+        "from": "menu",
+        "to": "playing",
+        "triggers": [
+          "Enter",
+          "#btn-start click"
+        ]
+      },
+      {
+        "from": "playing",
+        "to": "levelup",
+        "triggers": [
+          "XP reaches threshold"
+        ]
+      },
+      {
+        "from": "playing",
+        "to": "paused",
+        "triggers": [
+          "P",
+          "Escape",
+          "#btn-pause click",
+          "window blur",
+          "document hidden"
+        ]
+      },
+      {
+        "from": "playing",
+        "to": "over",
+        "triggers": [
+          "Boss defeated (win)",
+          "player HP reaches 0 (loss)"
+        ]
+      },
+      {
+        "from": "levelup",
+        "to": "playing",
+        "triggers": [
+          "click card",
+          "Digit1/Digit2/Digit3 (or Numpad1-3)"
+        ]
+      },
+      {
+        "from": "paused",
+        "to": "playing",
+        "triggers": [
+          "P",
+          "Escape",
+          "Enter",
+          "#btn-resume click"
+        ]
+      },
+      {
+        "from": "paused",
+        "to": "playing",
+        "triggers": [
+          "#btn-restart click (new run)"
+        ],
+        "note": "startGame() resets the run"
+      },
+      {
+        "from": "paused",
+        "to": "menu",
+        "triggers": [
+          "#btn-pause-menu click"
+        ]
+      },
+      {
+        "from": "over",
+        "to": "playing",
+        "triggers": [
+          "Enter",
+          "#btn-again click"
+        ],
+        "note": "startGame() resets the run"
+      },
+      {
+        "from": "over",
+        "to": "menu",
+        "triggers": [
+          "Escape",
+          "#btn-result-menu click"
+        ]
+      }
+    ],
+    "overlayClasses": {
+      "hidden": "All overlays use the .hidden class (display:none !important).",
+      "resultWin": "#result.win",
+      "resultLose": "#result.lose"
+    },
+    "levelupQueue": "Multiple pending level-ups show successive card screens; each selection consumes one pending level."
+  },
+  "controls": {
+    "keyboard": {
+      "move": [
+        "KeyW",
+        "KeyA",
+        "KeyS",
+        "KeyD",
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight"
+      ],
+      "dash": [
+        "Space",
+        "ShiftLeft",
+        "ShiftRight"
+      ],
+      "pause": [
+        "KeyP",
+        "Escape"
+      ],
+      "sound": [
+        "KeyM"
+      ],
+      "confirm": [
+        "Enter",
+        "NumpadEnter"
+      ],
+      "chooseUpgrade": [
+        "Digit1",
+        "Digit2",
+        "Digit3",
+        "Numpad1",
+        "Numpad2",
+        "Numpad3"
+      ],
+      "eventPropertyUsed": "event.code",
+      "nativeButtonActivationGuard": "若当前焦点在 <button> 上，Enter/NumpadEnter/Space 交给浏览器原生按钮激活，不触发全局快捷键。",
+      "preventDefault": "方向键、Space 以及若干状态快捷键会 preventDefault；只在游戏文档获得焦点时生效。",
+      "autoPause": "playing 状态下 window blur 或 document hidden 会自动暂停。"
+    },
+    "touch": {
+      "move": "在画布任意空白处 pointerdown 并拖动，生成虚拟摇杆；pointerType 为 mouse 时不启用。",
+      "dash": "#btn-dash click",
+      "cards": "点击 .card",
+      "pause": "#btn-pause click",
+      "resume": "#btn-resume click",
+      "ctxMenuPrevented": true
+    },
+    "mouse": {
+      "buttons": "点击菜单/卡牌/暂停/音效/冲刺按钮",
+      "canvasDragIsNotMovement": true
+    }
+  },
+  "domContract": {
+    "stableSelectors": [
+      "#game",
+      "#hud",
+      "#menu",
+      "#levelup",
+      "#pause",
+      "#result",
+      "#boss-bar",
+      "#upgrade-cards",
+      "#upgrade-cards .card[data-index]",
+      "#toast"
+    ],
+    "actionButtons": {
+      "start": {
+        "selector": "#btn-start",
+        "effect": "startGame()"
+      },
+      "again": {
+        "selector": "#btn-again",
+        "effect": "startGame()"
+      },
+      "restart": {
+        "selector": "#btn-restart",
+        "effect": "startGame()"
+      },
+      "resume": {
+        "selector": "#btn-resume",
+        "effect": "resumeGame()"
+      },
+      "pause": {
+        "selector": "#btn-pause",
+        "effect": "pauseGame() only when playing"
+      },
+      "pauseMenu": {
+        "selector": "#btn-pause-menu",
+        "effect": "showMenu()"
+      },
+      "resultMenu": {
+        "selector": "#btn-result-menu",
+        "effect": "showMenu()"
+      },
+      "sound": {
+        "selector": "#btn-sound",
+        "effect": "toggleSound()"
+      },
+      "soundMenu": {
+        "selector": "#btn-sound-menu",
+        "effect": "toggleSound()"
+      },
+      "dash": {
+        "selector": "#btn-dash",
+        "effect": "triggerDash() only when playing and off cooldown"
+      }
+    },
+    "readouts": {
+      "score": "#hud-score",
+      "kills": "#hud-kills",
+      "time": "#hud-time",
+      "level": "#hud-level",
+      "objective": "#hud-objective",
+      "hpText": "#hp-text",
+      "hpFill": "#hp-fill",
+      "hpBar": "#hp-bar",
+      "xpFill": "#xp-fill",
+      "bossBar": "#boss-bar",
+      "bossFill": "#boss-fill",
+      "ownedUpgrades": "#chips",
+      "menuBest": "#menu-best",
+      "levelupSub": "#levelup-sub",
+      "resultTitle": "#res-title",
+      "resultSub": "#res-sub",
+      "resultTime": "#res-time",
+      "resultKills": "#res-kills",
+      "resultLevel": "#res-level",
+      "resultScore": "#res-score",
+      "resultBest": "#res-best",
+      "resultNewBest": "#res-newbest",
+      "toast": "#toast"
+    },
+    "runtimeClasses": {
+      "hidden": "display:none !important — used for overlays/HUD/boss bar/new-best badge",
+      "win": "#result win state",
+      "lose": "#result lose state",
+      "muted": "sound buttons when muted",
+      "show": "#toast visible",
+      "danger": "#toast danger style",
+      "low": "#hp-bar low-HP style"
+    },
+    "hiddenButtonsStillBound": true,
+    "stateIsNotExposedOnBodyOrUrl": true,
+    "cssIsGlobal": true
+  },
+  "programmaticControl": {
+    "recommendedSameOriginDiscovery": "window.NeonCore (only with ?debug) or iframe.contentDocument selectors",
+    "sameOriginButtonClickExample": "frame.contentDocument.getElementById('btn-start').click()",
+    "clickBypassNote": "程序化 click() 会执行绑定的游戏逻辑，但不是真实用户手势；音频可能无法解锁。",
+    "debug": {
+      "global": "window.NeonCore",
+      "availability": "URLSearchParams(window.location.search).has('debug')",
+      "exampleUrls": [
+        "index.html?debug",
+        "index.html?debug=1"
+      ],
+      "sameOriginRequiredForParent": true,
+      "stable": false,
+      "methods": {
+        "getState": {
+          "returns": "object",
+          "description": "Current state snapshot; callable in any state."
+        },
+        "getEnemies": {
+          "returns": "array",
+          "description": "Living enemies incl. boss: {type,x,y,r,hp,maxHp,kx,ky,phase}."
+        },
+        "getEnemyBullets": {
+          "returns": "array",
+          "description": "Hostile bullets: {x,y,vx,vy,r}."
+        },
+        "getOrbs": {
+          "returns": "array",
+          "description": "Pickups: {x,y,type,value}; type is xp or heal."
+        },
+        "getOptions": {
+          "returns": "string[]",
+          "description": "Current upgrade option IDs; non-empty only in levelup."
+        },
+        "addXp": {
+          "returns": "undefined",
+          "description": "Adds XP only when state === 'playing'; may open a level-up."
+        },
+        "setTime": {
+          "returns": "undefined",
+          "description": "Sets non-negative game seconds; may trigger milestones/boss."
+        },
+        "spawnBoss": {
+          "returns": "undefined",
+          "description": "Only while playing and not yet spawned; purges regular enemies and clears enemy bullets."
+        },
+        "setBossHp": {
+          "returns": "undefined",
+          "description": "Clamps boss HP to [1,maxHp] when a boss exists."
+        },
+        "killBoss": {
+          "returns": "undefined",
+          "description": "Kills the boss; win is resolved on the next update."
+        },
+        "hurt": {
+          "returns": "undefined",
+          "description": "Damages the player when playing, not invulnerable and not in god mode."
+        },
+        "killPlayer": {
+          "returns": "undefined",
+          "description": "Kills the player when playing; loss is resolved on the next update."
+        },
+        "setGod": {
+          "returns": "undefined",
+          "description": "Testing only; resets on each new run."
+        },
+        "giveUpgrade": {
+          "returns": "undefined",
+          "description": "Applies an upgrade immediately; ignores max and pending-level queue."
+        },
+        "finish": {
+          "returns": "undefined",
+          "description": "Directly enters the result flow; may save a new best. Testing only."
+        }
+      },
+      "stateFields": [
+        "state",
+        "time",
+        "level",
+        "xp",
+        "xpNext",
+        "pendingLevels",
+        "kills",
+        "killScore",
+        "liveScore",
+        "hp",
+        "maxHp",
+        "px",
+        "py",
+        "enemies",
+        "bullets",
+        "enemyBullets",
+        "orbs",
+        "bossSpawned",
+        "bossDefeated",
+        "bossHp",
+        "bossMaxHp",
+        "bossPhase",
+        "finalScore",
+        "resultWin",
+        "upgradeLevels",
+        "best",
+        "particles",
+        "texts"
+      ],
+      "missingMethods": [
+        "start",
+        "pause",
+        "resume",
+        "restart",
+        "setMuted",
+        "setBest",
+        "setPlayerPosition"
+      ],
+      "warning": "调试方法会真实修改本局/该 origin 的最高分；自动化测试请使用独立 profile/origin。"
+    }
+  },
+  "persistence": {
+    "type": "localStorage",
+    "scope": "origin",
+    "keys": {
+      "best": {
+        "name": "neoncore.best.v1",
+        "format": "non-negative integer as decimal string",
+        "writtenWhen": "result is shown and finalScore > best"
+      },
+      "sound": {
+        "name": "neoncore.sound.v1",
+        "format": "1 = enabled, 0 = muted, absence = enabled",
+        "writtenWhen": "user toggles sound"
+      }
+    },
+    "inProgressRunSaved": false,
+    "gracefulWhenUnavailable": true,
+    "sharedBetweenCopiesOnSameOrigin": true,
+    "note": "同源不同子路径共享两个键；需要隔离请用不同 origin 或改键名。"
+  },
+  "gameplay": {
+    "winCondition": "Defeat the boss.",
+    "loseCondition": "Player HP reaches 0.",
+    "bossArrivalGameSeconds": 120,
+    "noAutomaticTimeout": true,
+    "initialEnemies": "4 stalkers",
+    "enemyTypes": [
+      "stalker",
+      "darter",
+      "bulwark",
+      "spitter",
+      "boss"
+    ],
+    "enemyUnlockSeconds": {
+      "darter": 15,
+      "bulwark": 35,
+      "spitter": 55,
+      "boss": 120
+    },
+    "upgradeIds": [
+      "damage",
+      "rate",
+      "multi",
+      "pierce",
+      "hp",
+      "speed",
+      "magnet",
+      "crit",
+      "emp",
+      "regen"
+    ],
+    "upgradeChoiceCount": 3,
+    "upgradeSelection": "随机、不重复、从未满级强化中抽取",
+    "xpFormula": "9 + (level - 1) * 8",
+    "score": {
+      "live": "killScore + (level - 1) * 100 + floor(time) * 5",
+      "final": "floor(killScore + (level - 1) * 100 + floor(time) * 5 + (win ? 5000 : 0))"
+    },
+    "boss": {
+      "type": "boss",
+      "hp": 3300,
+      "phases": 3,
+      "phaseHpThresholds": [
+        0.66,
+        0.33
+      ],
+      "arrivalPurge": "生成 Boss 时：普通敌人标记死亡（不计分/击杀）并掉落原经验；清除敌方子弹；保留已有星尘。",
+      "autoAimDistanceWeight": 0.62,
+      "entrySeconds": 2.6
+    },
+    "limits": {
+      "maxEnemies": 130,
+      "maxParticles": 700,
+      "maxTexts": 70,
+      "maxRings": 80,
+      "canvasPixelBudget": 5000000,
+      "devicePixelRatioRange": [
+        0.75,
+        2
+      ],
+      "maxFrameDeltaSeconds": 0.05
+    },
+    "deterministic": false,
+    "rng": "Math.random",
+    "midRunSave": false,
+    "fullRulesReference": "AGENTS.md §8"
+  },
+  "limitations": [
+    "没有模块导出、库接口、构建流程或 npm 包。",
+    "没有 postMessage/自定义事件/跨域宿主 API。",
+    "没有公开的 start/pause/resume/restart/mute 控制 API；只有 ?debug 测试方法和 DOM 按钮。",
+    "没有后端、排行榜、账号或云存档；仅 localStorage。",
+    "没有随机种子、回放、录像或进行中对局存档。",
+    "不支持手柄、自定义键位或简体中文以外的界面。",
+    "没有 PWA/Service Worker、原生移动工程或 EXE。",
+    "没有全屏 API、方向锁定、Android 返回键或浏览器历史集成。",
+    "没有多人模式。",
+    "没有内建宿主控制条；嵌入后玩家看到的是游戏自身的菜单/HUD/浮层。",
+    "只在 Microsoft Edge 159 (Chromium) 做过运行验证；Firefox/Safari/各 WebView 需宿主自测。",
+    "小于 360×640 的嵌入尺寸未验证；极小组件可能导致浮层需要滚动。",
+    "严格的 style-src CSP 可能影响内联样式；需要 host 调整策略或改代码。",
+    "调试接口可修改分数、Boss、无敌和结算，不可视为安全边界或防作弊接口。"
+  ],
+  "integrationRules": [
+    "整体复制运行时三文件；保持相对路径和文件名。",
+    "使用 iframe/WebView/独立页面；不要把 index.html 标记或 game.js 注入宿主已有 DOM。",
+    "不要用 import/require/eval 加载 game.js；它不是模块。",
+    "给 iframe 显式宽高，键盘输入前先让 iframe 获得焦点。",
+    "音频必须由真实用户手势解锁。",
+    "跨域父页面不能读取 window.NeonCore；不要假设存在 postMessage。",
+    "不要用 blob:/data: 包裹游戏 HTML。",
+    "需要宿主回调/命令时按 AGENTS.md §7 自行扩展并测试。",
+    "改动 DOM ID、存储键、接口或行为后，更新 AGENTS.md、ai-manifest.json、README.md 并重新验证。"
+  ],
+  "testing": {
+    "recommendedDebugUrlQuery": "?debug",
+    "smokeFlow": [
+      "加载 index.html?debug",
+      "点击 #btn-start（或 Press Enter）",
+      "确认 getState().state === 'playing'",
+      "可选：addXp(xpNext) 后轮询到 levelup，点击 .card[data-index=\"0\"]",
+      "可选：setGod(true); spawnBoss(); killBoss(); 轮询 getState().state === 'over'",
+      "检查 #result 的 .win/.lose 与 #res-score 文本"
+    ],
+    "noConsoleErrorsExpected": true,
+    "recommendedTestProfile": "单独浏览器 profile/origin，避免调试结算覆盖真实最高分。"
+  },
+  "verification": {
+    "lastRuntimeVerification": "2026-12-21",
+    "docsUpdated": "2026-12-26",
+    "browser": {
+      "name": "Microsoft Edge",
+      "version": "159.0.4402.72",
+      "engine": "Chromium",
+      "mode": "headless"
+    },
+    "automatedFullRun": {
+      "result": "win",
+      "gameTimeSeconds": 129.9,
+      "finalScore": 14557,
+      "level": 13,
+      "kills": 191,
+      "upgrades": {
+        "multi": 2,
+        "damage": 5,
+        "crit": 1,
+        "emp": 2,
+        "rate": 2
+      }
+    },
+    "verifiedFeatures": [
+      "menu/Enter start",
+      "keyboard movement and dash",
+      "level-up via keyboard and card click",
+      "pause/resume",
+      "win and lose result flows",
+      "restart and return to menu",
+      "best score and sound preference persistence",
+      "mobile portrait and landscape layout",
+      "touch joystick movement and card tapping"
+    ],
+    "notVerified": [
+      "Firefox",
+      "Safari",
+      "specific Android/iOS WebView versions",
+      "screen-reader end-to-end flows",
+      "viewports below 360x640",
+      "a cross-origin message bridge (not implemented)"
+    ]
+  },
+  "documentation": {
+    "aiNarrative": "AGENTS.md",
+    "machineSummary": "ai-manifest.json",
+    "playerGuide": "README.md",
+    "precedence": [
+      "runtime code",
+      "ai-manifest.json",
+      "AGENTS.md",
+      "README.md"
+    ]
+  },
+  "license": {
+    "name": "unspecified",
+    "thirdPartyAssets": false,
+    "note": "原创代码，未附带正式开源许可证文件；对外分发前由宿主项目确认授权。"
+  }
+}
