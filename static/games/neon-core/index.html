@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#040713">
+  <meta name="description" content="星核幸存者 NEON CORE：一局三分钟的霓虹幸存者小游戏。自动开火、自由走位、升级武装、击溃终焉核心。">
+  <title>星核幸存者 · NEON CORE</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PHJlY3Qgd2lkdGg9JzY0JyBoZWlnaHQ9JzY0JyByeD0nMTQnIGZpbGw9JyMwNTBhMWMnLz48Y2lyY2xlIGN4PSczMicgY3k9JzMyJyByPScyMicgZmlsbD0nbm9uZScgc3Ryb2tlPScjNWVmMmZmJyBzdHJva2Utb3BhY2l0eT0nLjQ1JyBzdHJva2Utd2lkdGg9JzInLz48cGF0aCBkPSdNMzIgMTIgNDkgMzIgMzIgNTIgMTUgMzJaJyBmaWxsPScjNWVmMmZmJy8+PGNpcmNsZSBjeD0nMzInIGN5PSczMicgcj0nNicgZmlsbD0nI2ZmZmZmZicvPjwvc3ZnPg==">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="星核幸存者游戏画面">你的浏览器不支持 Canvas，请使用新版 Edge / Chrome / Firefox。</canvas>
+  <div id="scanlines" aria-hidden="true"></div>
+  <div id="vignette" aria-hidden="true"></div>
+
+  <!-- ======================= HUD ======================= -->
+  <div id="hud" class="hidden" aria-label="游戏状态">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="hud-kicker">SCORE</div>
+        <div class="hud-score" id="hud-score">0</div>
+        <div class="hud-kills">击杀 <b id="hud-kills">0</b></div>
+        <div class="chips" id="chips" aria-hidden="true"></div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-kicker">存活时间</div>
+        <div class="hud-timer" id="hud-time">00:00</div>
+        <div class="hud-objective" id="hud-objective">目标：存活至 02:00</div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-sound" class="icon-btn sound-btn" type="button" aria-label="切换音效" title="切换音效 (M)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="none"/>
+            <path class="sound-waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>
+            <path class="sound-slash" d="m15 9 5 6m0-6-5 6"/>
+          </svg>
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停游戏" title="暂停 (P / Esc)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6.5" y="5" width="4" height="14" rx="1.2"/>
+            <rect x="13.5" y="5" width="4" height="14" rx="1.2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="boss-bar" class="boss-bar hidden" aria-hidden="true">
+      <div class="boss-name">终焉核心 <span>//</span> OMEGA CORE</div>
+      <div class="boss-track"><div class="boss-fill" id="boss-fill"></div></div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="level-badge" id="level-badge" title="当前等级">
+        <span>LV</span>
+        <b id="hud-level">1</b>
+      </div>
+
+      <div class="meters">
+        <div class="bar hp-bar" id="hp-bar">
+          <div class="hp-fill" id="hp-fill"></div>
+          <span class="hp-text" id="hp-text">100 / 100</span>
+        </div>
+        <div class="bar xp-bar" title="经验">
+          <div class="xp-fill" id="xp-fill"></div>
+        </div>
+      </div>
+
+      <button id="btn-dash" class="dash-btn ready" type="button" aria-label="相位冲刺" title="相位冲刺（空格 / Shift）">
+        <span class="dash-ring" id="dash-ring"></span>
+        <span class="dash-core">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13.2 2.5 5.4 13h4.9l-1 8.5 8.2-11.2h-5.1l.8-7.8Z"/>
+          </svg>
+          <span class="dash-key">SPACE</span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================= MAIN MENU ======================= -->
+  <section id="menu" class="overlay menu" aria-labelledby="menu-title">
+    <button id="btn-sound-menu" class="icon-btn sound-btn menu-sound" type="button" aria-label="切换音效" title="切换音效 (M)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="none"/>
+        <path class="sound-waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>
+        <path class="sound-slash" d="m15 9 5 6m0-6-5 6"/>
+      </svg>
+    </button>
+
+    <div class="overlay-box menu-inner">
+      <div class="emblem" aria-hidden="true">
+        <div class="emblem-ring r1"></div>
+        <div class="emblem-ring r2"></div>
+        <div class="emblem-core"></div>
+      </div>
+
+      <div class="eyebrow">ROGUELITE SURVIVAL <i>·</i> 3 MIN RUN</div>
+      <h1 id="menu-title" class="title"><span>星核</span>幸存者</h1>
+      <div class="logo-en">N E O N &nbsp; C O R E</div>
+
+      <p class="lead">驾驶星核机甲，在失控的霓虹防线中活下去。<br>自动开火、收集星尘、进化武装，在 <b>02:00</b> 迎战终焉核心。</p>
+
+      <div class="controls" aria-label="操作说明">
+        <div class="ctrl">
+          <span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+          <span class="ctrl-label">移动</span>
+        </div>
+        <div class="ctrl">
+          <span class="keys"><kbd>空格</kbd></span>
+          <span class="ctrl-label">相位冲刺<i>无敌</i></span>
+        </div>
+        <div class="ctrl">
+          <span class="keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span>
+          <span class="ctrl-label">选择强化</span>
+        </div>
+        <div class="ctrl">
+          <span class="keys"><kbd>P</kbd></span>
+          <span class="ctrl-label">暂停</span>
+        </div>
+      </div>
+
+      <p class="touch-tip">左侧拖动移动 <i>·</i> 右下按钮冲刺 <i>·</i> 自动瞄准开火</p>
+      <p class="short-tip">WASD 移动 <i>·</i> 空格冲刺 <i>·</i> 1 / 2 / 3 选择强化</p>
+
+      <button id="btn-start" class="btn primary btn-lg" type="button">
+        <span>开始作战</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h13M13 6l6 6-6 6"/>
+        </svg>
+      </button>
+
+      <div class="best-line">历史最高分 <b id="menu-best">0</b></div>
+      <p class="hint desktop-hint"><kbd>Enter</kbd> 开始游戏 <i>·</i> 也可以用鼠标点击按钮</p>
+      <p class="menu-foot">无需联网 <i>·</i> 纯本地运行 <i>·</i> 最高分自动保存</p>
+    </div>
+  </section>
+
+  <!-- ======================= LEVEL UP ======================= -->
+  <section id="levelup" class="overlay levelup hidden" aria-labelledby="levelup-title">
+    <div class="overlay-box levelup-box">
+      <div class="eyebrow">CORE EVOLUTION</div>
+      <h2 id="levelup-title">选择一项强化</h2>
+      <p class="levelup-sub" id="levelup-sub">等级 2 · 选择后继续战斗</p>
+      <div class="cards" id="upgrade-cards"></div>
+      <p class="hint"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 选择 <i>·</i> 也可以直接点击卡牌</p>
+    </div>
+  </section>
+
+  <!-- ======================= PAUSE ======================= -->
+  <section id="pause" class="overlay hidden" aria-labelledby="pause-title">
+    <div class="overlay-box pause-box">
+      <div class="eyebrow">SYSTEM PAUSED</div>
+      <h2 id="pause-title">战斗暂停</h2>
+      <p class="result-sub">深呼吸，调整一下。<br>星核机甲正在等待你的下一步指令。</p>
+      <div class="pause-actions">
+        <button id="btn-resume" class="btn primary" type="button">继续作战</button>
+        <button id="btn-restart" class="btn ghost" type="button">重新开始</button>
+        <button id="btn-pause-menu" class="btn ghost" type="button">返回主菜单</button>
+      </div>
+      <p class="hint"><kbd>P</kbd> / <kbd>Esc</kbd> 继续 <i>·</i> <kbd>M</kbd> 切换音效</p>
+    </div>
+  </section>
+
+  <!-- ======================= RESULT ======================= -->
+  <section id="result" class="overlay result hidden" aria-labelledby="res-title">
+    <div class="overlay-box result-box">
+      <div class="eyebrow" id="res-eyebrow">MISSION COMPLETE</div>
+      <div class="result-mark" aria-hidden="true">
+        <svg class="mark-win" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m4.5 12.5 5 5 10-11"/>
+        </svg>
+        <svg class="mark-lose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6 6 12 12M18 6 6 18"/>
+        </svg>
+      </div>
+      <h2 id="res-title">防线肃清</h2>
+      <p class="result-sub" id="res-sub">终焉核心已被摧毁，霓虹防线恢复运转。</p>
+
+      <div class="stats">
+        <div class="stat"><span>存活时间</span><b id="res-time">00:00</b></div>
+        <div class="stat"><span>击杀</span><b id="res-kills">0</b></div>
+        <div class="stat"><span>等级</span><b id="res-level">1</b></div>
+        <div class="stat stat-score"><span>最终得分</span><b id="res-score">0</b></div>
+      </div>
+
+      <div class="best-line">历史最高分 <b id="res-best">0</b><span id="res-newbest" class="newbest hidden">新纪录</span></div>
+
+      <div class="btn-row">
+        <button id="btn-again" class="btn primary" type="button">再来一局</button>
+        <button id="btn-result-menu" class="btn ghost" type="button">返回主菜单</button>
+      </div>
+      <p class="hint"><kbd>Enter</kbd> 立即重开 <i>·</i> <kbd>Esc</kbd> 返回主菜单</p>
+    </div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">本游戏需要启用 JavaScript 才能运行。</div>
+  </noscript>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

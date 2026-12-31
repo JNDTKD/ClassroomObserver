@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>课堂观察助手 · 教师后台登录</title>
+  <style>
+    :root { --primary:#2563eb; --primary-dark:#1d4ed8; --ink:#172033; --muted:#6e7e96; --line:#dfe8f3; --bg:#eef4fb; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px;
+      background: radial-gradient(900px 520px at 8% -10%, #dce9ff 0%, transparent 60%), radial-gradient(780px 480px at 100% 0%, #dff6f0 0%, transparent 55%), var(--bg);
+      font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+      color: var(--ink); font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    .wrap { width: min(460px, 100%); }
+    .brand { display: flex; align-items: center; gap: 12px; margin: 0 4px 14px; }
+    .mark { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, #2563eb, #0ea5a4); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 26px rgba(37,99,235,.28); flex: 0 0 auto; }
+    .brand h1 { margin: 0; font-size: 19px; letter-spacing: .2px; }
+    .brand small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 500; margin-top: 1px; }
+    .ver { margin-left: auto; font-size: 10px; font-weight: 700; color: var(--primary); background: #eaf1ff; border-radius: 99px; padding: 2px 8px; white-space: nowrap; }
+    .card { background: rgba(255,255,255,.96); border: 1px solid #e1eaf6; border-radius: 20px; box-shadow: 0 22px 60px rgba(24,43,74,.14), 0 3px 10px rgba(24,43,74,.05); padding: 24px 24px 20px; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: #1e4fbe; background: #eaf1ff; border: 1px solid #cfdeff; border-radius: 99px; padding: 2px 9px; margin-bottom: 8px; }
+    h2 { margin: 0 0 6px; font-size: 21px; letter-spacing: -.2px; }
+    .lead { margin: 0 0 16px; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+    .tabs { display: flex; gap: 4px; background: #f2f6fb; border: 1px solid var(--line); border-radius: 11px; padding: 3px; margin-bottom: 15px; }
+    .tab { flex: 1; border: 0; background: transparent; color: var(--muted); padding: 8px 6px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .tab.active { background: #fff; color: var(--ink); box-shadow: 0 1px 5px rgba(20,38,68,.1); }
+    label.field { display: block; font-size: 11.5px; font-weight: 700; color: #3a4a62; margin: 0 0 5px; }
+    input[type=text], input[type=password] { width: 100%; height: 42px; border: 1px solid #cfdbeb; border-radius: 10px; padding: 0 12px; font-size: 15px; font-family: inherit; background: #fff; color: var(--ink); outline: none; }
+    input[type=text]:focus, input[type=password]:focus { border-color: #7aa7ff; box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+    .field-row { margin-bottom: 12px; }
+    .check { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 4px; font-size: 12px; color: #46566e; line-height: 1.6; cursor: pointer; user-select: none; }
+    .check input { margin-top: 3px; accent-color: var(--primary); width: 16px; height: 16px; flex: 0 0 auto; }
+    .check b { color: var(--ink); }
+    .hint { font-size: 11px; color: #7b8aa1; line-height: 1.7; margin-top: 7px; }
+    .btn { width: 100%; height: 44px; margin-top: 12px; border: 0; border-radius: 11px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; letter-spacing: .3px; box-shadow: 0 8px 20px rgba(37,99,235,.24); }
+    .btn:disabled { opacity: .62; cursor: default; }
+    .err { display: none; background: #fff5f5; border: 1px solid #f3c6c6; color: #a51c1c; border-radius: 10px; padding: 9px 11px; font-size: 12px; margin-bottom: 12px; line-height: 1.6; }
+    .err.show { display: block; }
+    .foot { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #e0e8f2; color: #7b8aa1; font-size: 10.8px; line-height: 1.75; }
+    .foot b { color: #526078; }
+    .hidden { display: none !important; }
+    @media (max-width: 420px) {
+      body { padding: 10px; align-items: flex-start; padding-top: 20px; }
+      .card { padding: 18px 15px 15px; border-radius: 16px; }
+      .brand h1 { font-size: 17px; }
+      .mark { width: 40px; height: 40px; border-radius: 12px; }
+      h2 { font-size: 18px; }
+      input[type=text], input[type=password] { height: 44px; font-size: 16px; }
+      .btn { height: 46px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="26" height="26" fill="none"><rect x="7" y="11" width="34" height="23" rx="6" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="22" r="5.5" stroke="currentColor" stroke-width="3"/><path d="M17 40h14M24 34v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <h1>课堂观察助手</h1>
+        <small>教师后台 · 本地运行 · 教师确认</small>
+      </div>
+      <span class="ver" id="verTag">Web 0.1.5 Alpha.1a</span>
+    </div>
+
+    <div class="card">
+      <div id="setupView" class="hidden">
+        <span class="badge">首次使用</span>
+        <h2>设置管理员账号</h2>
+        <p class="lead">这台教室电脑上的教师后台还没有管理员。请设置管理员的<b>名称</b>和<b>密码</b>；之后用它们登录，也可以生成邀请码给其他老师使用。</p>
+        <div class="err" id="setupErr"></div>
+        <form id="setupForm" autocomplete="off">
+          <div class="field-row">
+            <label class="field" for="setupName">管理员名称</label>
+            <input id="setupName" type="text" maxlength="40" placeholder="例如：张老师" autocomplete="username" required>
+          </div>
+          <div class="field-row">
+            <label class="field" for="setupPassword">管理员密码（至少 8 位）</label>
+            <input id="setupPassword" type="password" maxlength="128" placeholder="请设置密码" autocomplete="new-password" required>
+          </div>
+          <div class="field-row">
+            <label class="field" for="setupConfirm">确认密码</label>
+            <input id="setupConfirm" type="password" maxlength="128" placeholder="再次输入密码" autocomplete="new-password" required>
+          </div>
+          <label class="check"><input type="checkbox" id="setupAuto" checked><span><b>自动登录</b>：同一 IP 下 2 周内免登录（公共/共享电脑请勿勾选；换 IP 或清 Cookie 后需重新登录）</span></label>
+          <button class="btn" id="setupBtn" type="submit">创建管理员并登录</button>
+        </form>
+        <div class="foot"><b>提示：</b>请由管理员在可信设备上完成首次设置。密码只保存在本机（PBKDF2 哈希），不会上传云端。忘记密码可在本机数据目录删除 <code>auth.db</code> 后重新设置（会同时清除邀请码/登录会话）。</div>
+      </div>
+
+      <div id="loginView" class="hidden">
+        <span class="badge">教师后台登录</span>
+        <h2>登录</h2>
+        <p class="lead">直接访问本机 IP＋端口即可到这里。管理员用名称/密码登录；其他老师可用管理员生成的邀请码登录。</p>
+        <div class="err" id="loginErr"></div>
+        <div class="tabs" role="tablist">
+          <button class="tab active" type="button" data-tab="password" role="tab">管理员登录</button>
+          <button class="tab" type="button" data-tab="invite" role="tab">邀请码登录</button>
+        </div>
+        <form id="passwordForm" autocomplete="off">
+          <div class="field-row">
+            <label class="field" for="loginName">管理员名称</label>
+            <input id="loginName" type="text" maxlength="40" placeholder="管理员名称" autocomplete="username" required>
+          </div>
+          <div class="field-row">
+            <label class="field" for="loginPassword">密码</label>
+            <input id="loginPassword" type="password" maxlength="128" placeholder="密码" autocomplete="current-password" required>
+          </div>
+          <label class="check"><input type="checkbox" id="loginAuto" checked><span><b>自动登录</b>：同一 IP 下 2 周内免登录（公共/共享电脑请勿勾选）</span></label>
+          <button class="btn" id="loginBtn" type="submit">登录教师后台</button>
+        </form>
+        <form id="inviteForm" class="hidden" autocomplete="off">
+          <div class="field-row">
+            <label class="field" for="inviteCode">邀请码</label>
+            <input id="inviteCode" type="text" maxlength="20" placeholder="例如：ABCD-EFGH" autocapitalize="characters" autocomplete="off" required>
+          </div>
+          <div class="field-row">
+            <label class="field" for="inviteName">你的名称（可选）</label>
+            <input id="inviteName" type="text" maxlength="40" placeholder="例如：李老师" autocomplete="nickname">
+          </div>
+          <label class="check"><input type="checkbox" id="inviteAuto" checked><span><b>自动登录</b>：同一 IP 下 2 周内免登录（公共/共享电脑请勿勾选）</span></label>
+          <button class="btn" id="inviteBtn" type="submit">用邀请码进入</button>
+        </form>
+        <div class="foot"><b>受邀老师</b>可查看实时画面/提醒、确认/误报、暂停/停止观察；不能修改设置、标定座位或管理邀请码。<br><b>自动登录</b>仅在“同一 IP + 同一浏览器”下有效，2 周后需重新登录；管理员可在教师后台“设置 → 登录与邀请码”中生成/撤销邀请码。</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      let status = null;
+      let busy = false;
+
+      function setError(id, msg) {
+        const el = $(id);
+        if (!el) return;
+        el.textContent = msg || '';
+        el.classList.toggle('show', !!msg);
+      }
+      async function post(path, body) {
+        const res = await fetch(path, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body || {}), credentials: 'same-origin'
+        });
+        let data = null;
+        try { data = await res.json(); } catch (e) { data = null; }
+        if (!res.ok || !data || data.ok === false) {
+          throw new Error((data && data.error) || ('请求失败（' + res.status + '）'));
+        }
+        return data;
+      }
+      function setBusy(btn, text) {
+        busy = true;
+        document.querySelectorAll('.btn').forEach((b) => { b.disabled = true; });
+        btn.dataset.old = btn.textContent;
+        btn.textContent = text;
+      }
+      function clearBusy(btn) {
+        busy = false;
+        document.querySelectorAll('.btn').forEach((b) => { b.disabled = false; });
+        if (btn && btn.dataset.old) btn.textContent = btn.dataset.old;
+      }
+      function show(view) {
+        $('setupView').classList.toggle('hidden', view !== 'setup');
+        $('loginView').classList.toggle('hidden', view !== 'login');
+        const focus = view === 'setup' ? $('setupName') : $('loginName');
+        if (focus) setTimeout(() => focus.focus(), 60);
+      }
+      async function init() {
+        try {
+          const res = await fetch('/api/auth/status', { credentials: 'same-origin' });
+          status = await res.json();
+        } catch (e) { status = { setup_required: false, authenticated: false }; }
+        if (status.web_version) $('verTag').textContent = status.web_version;
+        if (status.authenticated) { location.replace('/'); return; }
+        show(status.setup_required ? 'setup' : 'login');
+      }
+
+      // Tabs
+      document.querySelectorAll('.tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          const isInvite = tab.dataset.tab === 'invite';
+          $('passwordForm').classList.toggle('hidden', isInvite);
+          $('inviteForm').classList.toggle('hidden', !isInvite);
+          setError('loginErr', '');
+          if (isInvite) setTimeout(() => $('inviteCode').focus(), 40);
+          else setTimeout(() => $('loginName').focus(), 40);
+        });
+      });
+
+      $('setupForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        setError('setupErr', '');
+        const name = $('setupName').value.trim();
+        const pwd = $('setupPassword').value;
+        const confirm = $('setupConfirm').value;
+        if (!name) { setError('setupErr', '请填写管理员名称'); return; }
+        if (pwd.length < 8) { setError('setupErr', '密码至少需要 8 位'); return; }
+        if (pwd !== confirm) { setError('setupErr', '两次输入的密码不一致'); return; }
+        const btn = $('setupBtn');
+        setBusy(btn, '正在创建…');
+        try {
+          await post('/api/auth/setup', { name, password: pwd, auto_login: $('setupAuto').checked });
+          location.replace('/');
+        } catch (err) {
+          clearBusy(btn);
+          setError('setupErr', err.message);
+        }
+      });
+
+      $('passwordForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        setError('loginErr', '');
+        const name = $('loginName').value.trim();
+        const pwd = $('loginPassword').value;
+        if (!name || !pwd) { setError('loginErr', '请输入名称和密码'); return; }
+        const btn = $('loginBtn');
+        setBusy(btn, '正在登录…');
+        try {
+          await post('/api/auth/login', { name, password: pwd, auto_login: $('loginAuto').checked });
+          location.replace('/');
+        } catch (err) {
+          clearBusy(btn);
+          setError('loginErr', err.message);
+        }
+      });
+
+      $('inviteForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        setError('loginErr', '');
+        const code = $('inviteCode').value.trim();
+        if (!code) { setError('loginErr', '请输入邀请码'); return; }
+        const btn = $('inviteBtn');
+        setBusy(btn, '正在验证邀请码…');
+        try {
+          await post('/api/auth/invite', { code, name: $('inviteName').value.trim(), auto_login: $('inviteAuto').checked });
+          location.replace('/');
+        } catch (err) {
+          clearBusy(btn);
+          setError('loginErr', err.message);
+        }
+      });
+
+      init();
+    })();
+  </script>
+</body>
+</html>
